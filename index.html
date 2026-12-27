@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="PliQuartz">
+  <meta name="description" content="Un atelier en retard ? Gardez les heures fixes, ajustez les séquences et exportez le nouveau programme en texte. Fonctionne hors ligne.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <title>Rattrape · Recaler un atelier</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="horaires.js"></script>
+  <script defer src="exemples.js"></script>
+  <script defer src="interface.js"></script>
+</head>
+<body spellcheck="false">
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c-3 2-6 3-9 3 0 10 2 13 9 17 7-4 9-7 9-17-3 0-6-1-9-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M3 10h11a6 6 0 0 1 0 12h-4M9 4l-6 6 6 6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="dots" viewBox="0 0 24 24"><path stroke-width="3.6" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="warn" viewBox="0 0 24 24"><path d="M10.3 4.5a2 2 0 0 1 3.4 0L22 19a1.5 1.5 0 0 1-1.3 2H3.4A1.5 1.5 0 0 1 2 19ZM12 9v5m0 3h.01"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap masthead">
+      <div class="brand">
+        <svg aria-hidden="true" width="45" height="40" viewBox="0 0 45 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="25" cy="20" r="16.5" fill="var(--lime)" stroke="none"/>
+          <path d="M11 10a16.5 16.5 0 1 1 0 20M25 10v10l7 4M3 15h10M1 21h8M5 27h7"/>
+        </svg>Rattrape
+      </div>
+      <span class="offline"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Utilisable hors ligne</span>
+      <button id="help" class="subtle"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Mode d’emploi</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript>Activez JavaScript dans ce navigateur pour recalculer les horaires localement.</noscript>
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Recaler un atelier</h1>
+        <p id="introText">Modifiez l’exemple ou partez de zéro. Les horaires s’ajustent en direct.</p>
+      </div>
+      <div class="toolbar">
+        <label class="picker">
+          <span class="compact-picker" aria-hidden="true">Exemples</span>
+          <select id="demo" aria-label="Choisir un exemple" autocomplete="off">
+            <option value="vide" disabled hidden>Choisir un exemple</option>
+            <option value="dessin">Exemple · Dessin</option>
+            <option value="radio">Exemple · Radio de nuit</option>
+            <option value="conflit">Exemple · Conflit</option>
+          </select>
+          <svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>
+        </label>
+        <button class="dark" id="new"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>Nouveau programme</button>
+      </div>
+    </section>
+    <div class="workspace">
+      <section id="editor" aria-labelledby="editorTitle" class="card">
+        <div class="panel-heading">
+          <h2 id="editorTitle">Programme restant</h2>
+          <button id="reset" class="text-btn"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Rétablir</button>
+        </div>
+        <a id="quick" href="#output"><span></span><b>Voir</b></a>
+        <div class="time-controls">
+          <label for="start">Reprise
+            <span class="timebox"><svg class="icon" aria-hidden="true"><use href="#watch"/></svg><input id="start" type="text" spellcheck="false" autocomplete="off" inputmode="numeric" placeholder="hh:mm" required></span>
+          </label>
+          <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
+          <label for="end">Fin limite
+            <span class="timebox"><svg class="icon" aria-hidden="true"><use href="#watch"/></svg><input id="end" type="text" spellcheck="false" autocomplete="off" inputmode="numeric" placeholder="hh:mm" required></span>
+          </label>
+        </div>
+        <div class="date-options">
+          <span id="capacity"></span>
+          <label><input id="tomorrow" type="checkbox" autocomplete="off">Fin le lendemain</label>
+        </div>
+        <div class="editor-table">
+          <div class="grid labels" aria-hidden="true">
+            <span>Séquence</span><span>Prévu</span><span>Minimum</span><span>Début fixe</span>
+          </div>
+          <div id="rows"></div>
+          <div class="row-commands">
+            <button id="add" class="text-btn"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>Ajouter une séquence</button>
+            <button id="undo" class="text-btn" hidden>Annuler le retrait</button>
+          </div>
+        </div>
+        <p class="hint" id="tip"><svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>Durées en minutes. Laissez le <b>minimum</b> vide pour garder la durée prévue. Remplissez <b>début fixe</b> seulement si l’heure est imposée.</span></p>
+      </section>
+
+      <section id="output" tabindex="-1" class="card" aria-label="Nouvel horaire">
+        <div id="result"></div>
+        <div id="actions">
+          <button id="copyBtn"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Copier</button>
+          <button id="downloadBtn" class="dark"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Télécharger le .txt</button>
+        </div>
+        <div id="feedback" role="status"></div>
+      </section>
+    </div>
+    <div id="status" class="sr" role="status" aria-atomic="true"></div>
+    <footer>Sans compte ni enregistrement automatique. Téléchargez l’horaire avant de fermer cette page.</footer>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="panel-heading">
+      <h2 id="guideTitle">Mode d’emploi</h2>
+      <button data-close class="icon-btn" aria-label="Fermer le mode d’emploi"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <ol>
+      <li><b>Essayez le retard.</b> Dans l’exemple Dessin, reprenez à 09:15. Le tour de table passe à 5 min, les croquis à 10 min. À 09:16, il manque une minute avant la visio de 09:30.</li>
+      <li><b>Choisissez « Nouveau programme » pour partir de zéro.</b> Entrez l’heure réelle de reprise et la fin limite. Utilisez 09:05 ou 0905. Cochez « Fin le lendemain » pour passer minuit. Les horaires du lendemain portent la mention (+1).</li>
+      <li><b>Ajoutez uniquement ce qui reste à faire.</b> Donnez un nom et une durée prévue en minutes entières. Le minimum est la durée la plus courte acceptable. Vide, il vaut la durée prévue. Le menu à trois points déplace ou retire une ligne.</li>
+      <li><b>Protégez les rendez-vous.</b> « Début fixe » impose l’heure de départ de la ligne. Sa durée reste ajustable si vous avez indiqué un minimum plus court.</li>
+      <li><b>Vérifiez puis téléchargez le .txt.</b> Le texte présente les horaires, les réductions et les marges. Il ne peut pas être réimporté. Vos saisies restent en mémoire le temps de la page.</li>
+    </ol>
+    <h3>Qui cède du temps ?</h3>
+    <p>Avant chaque début fixe et jusqu’à la fin limite, les séquences cèdent des minutes en proportion de leur souplesse (prévu moins minimum). À priorité égale, la première ligne cède une minute. Le temps en trop reste visible comme marge. Une marge après un rendez-vous ne peut pas résoudre un retard avant celui-ci.</p>
+    <p>Un programme couvre au plus 24 heures et 40 séquences. Les heures suivent un cadran de 24 heures, sans changement d’heure saisonnier. Le calcul fonctionne hors connexion.</p>
+    <button class="dark" data-close>Revenir au programme</button>
+  </dialog>
+
+  <dialog id="replace" aria-labelledby="replaceTitle">
+    <h2 id="replaceTitle">Remplacer ce programme ?</h2>
+    <p>Les modifications en cours seront perdues. Annulez pour conserver la saisie ou télécharger l’horaire.</p>
+    <div class="confirm-bar"><button data-close autofocus>Annuler</button><button id="confirm" class="dark">Remplacer</button></div>
+  </dialog>
+  <dialog id="manual" aria-labelledby="manualTitle">
+    <h2 id="manualTitle">Copie manuelle</h2>
+    <p>Le navigateur n’a pas permis la copie directe. Copiez le texte sélectionné avec Ctrl+C ou le menu de votre appareil.</p>
+    <textarea aria-label="Horaire à copier" id="manualText" rows="9" readonly></textarea>
+    <button data-close class="dark">Fermer</button>
+  </dialog>
+</body>
+</html>

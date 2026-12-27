@@ -1,0 +1,4 @@
+/tests/captures/
+/tests/.essai-*/
+.DS_Store
+Thumbs.db

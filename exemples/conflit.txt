@@ -1,0 +1,17 @@
+CONFLIT À CORRIGER
+
+Reprise à 14:08, fin limite à 15:00.
+Avant le direct de 14:20, les deux premières lignes demandent au minimum
+7 + 8 = 15 minutes. On ne dispose que de 12 minutes.
+
+Il manque 3 minutes avant 14:20. Pas d’export valide à ce stade.
+La marge après le direct ne peut pas être utilisée avant le direct.
+
+Dans ce cas fictif, on peut finalement reprendre à 14:05.
+L’heure du direct ne change pas. Horaire attendu après correction
+
+14:05 – 14:12  Installer le matériel    7 min
+14:12 – 14:20  Réglage du son           8 min
+14:20 – 14:35  Direct                  15 min
+14:35 – 14:45  Débriefing              10 min
+14:45 – 15:00  Marge de fin            15 min
