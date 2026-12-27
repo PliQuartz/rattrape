@@ -2,9 +2,11 @@
 
 **Recaler un atelier en retard sans déplacer la visio de 09:30.**
 
+[**Essayer en ligne · Try it online**](https://pliquartz.github.io/rattrape/) · [**Télécharger le ZIP hors ligne · Offline ZIP**](https://github.com/PliQuartz/rattrape/releases/download/v1.0.0/rattrape-1.0.0.zip)
+
 [Mode d’emploi en français](#français) · [Tests](tests/README.md) · [Licence MIT](LICENSE)
 
-Sur GitHub, choisissez **Code → Download ZIP**. Extrayez le dossier entier puis ouvrez `index.html` dans Chrome ou Edge.
+Dans **Dessin**, essayez une reprise à `09:15`, puis à `09:16`. Une seule minute fait la différence. Pour travailler hors ligne, extrayez le ZIP et ouvrez `index.html` dans Chrome ou Edge.
 
 ![L’atelier Dessin reprend à 09:12. Rattrape retire douze minutes et garde la visio à 09:30.](apercu.png)
 
@@ -12,7 +14,7 @@ Sur GitHub, choisissez **Code → Download ZIP**. Extrayez le dossier entier pui
 
 **Your workshop is running late. Your guest still joins at 09:30.** Rattrape trims activities without going below your minimums and flags the first scheduling conflict.
 
-Select **Code → Download ZIP** on GitHub, extract the whole folder and open `index.html`. In **Dessin** (drawing workshop), set **Reprise** (restart time) to `09:15`. Five minutes for introductions and ten for sketching still fit. Try `09:16` and you’re one minute short.
+[Try the demo](https://pliquartz.github.io/rattrape/) or extract the offline ZIP and open `index.html`. In **Dessin** (drawing workshop), set **Reprise** (restart time) to `09:15`. Five minutes for introductions and ten for sketching still fit. Try `09:16` and you’re one minute short.
 
 There’s no autosave. Return to `09:15` and select **Télécharger le .txt** to download the schedule.
 
@@ -24,7 +26,7 @@ Un atelier a pris du retard. Indiquez ce qu’il reste à faire, la durée minim
 
 ## Obtenir un premier résultat
 
-1. Dans le dossier extrait, ouvrez **index.html** par double-clic dans Chrome ou Edge. Aucun compte, serveur ou téléchargement de logiciel n’est nécessaire.
+1. [Ouvrez la démo](https://pliquartz.github.io/rattrape/) ou double-cliquez sur **index.html** dans le dossier extrait. Aucun compte n’est nécessaire.
 2. L’exemple **Dessin** s’affiche. Il est 09:12 et la visio commence à 09:30. Les deux premières séquences occupent maintenant 6 et 12 minutes. La fin reste à 10:15.
 3. Remplacez **Reprise** par `0915`. Les durées passent à 5 et 10 minutes. Essayez `0916` pour voir la minute qui manque. Revenez à `0915`.
 4. Cliquez sur **Télécharger le .txt**. Ouvrez `programme-0915.txt` dans les téléchargements du navigateur. La première ligne du déroulé va de 09:15 à 09:20 et la visio commence toujours à 09:30. Le fichier s’ouvre dans un éditeur de texte.
