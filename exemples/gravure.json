@@ -1,0 +1,13 @@
+{
+  "format": "rattrape",
+  "schema": 1,
+  "start": "13:08",
+  "end": "14:15",
+  "tomorrow": false,
+  "items": [
+    { "label": "Préparer l’encre", "duration": 10, "min": 8, "fixed": null },
+    { "label": "Tirage en duo", "duration": 17, "min": null, "fixed": null },
+    { "label": "Démonstration", "duration": 18, "min": 18, "fixed": "13:40" },
+    { "label": "Accrochage", "duration": 12, "min": 6, "fixed": null }
+  ]
+}
