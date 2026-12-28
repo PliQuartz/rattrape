@@ -22,14 +22,18 @@ const page = pathToFileURL(path.join(clean, "index.html")).href;
 let proc, closed, rpc;
 let seq = 0;
 let sessionId;
+let launched = 0;
+let chooser;
+let transfer;
+let downloadCount = 0;
 const events = [];
 const errors = [];
 
 async function prepare() {
-  fs.mkdirSync(clean);
-  fs.mkdirSync(downloads);
+  fs.mkdirSync(clean, {recursive:true});
+  fs.mkdirSync(downloads, {recursive:true});
   if (capture) fs.mkdirSync(screen, { recursive: true });
-  for (const asset of ["index.html", "style.css", "horaires.js", "interface.js", "exemples.js"]) {
+  for (const asset of ["index.html", "style.css", "horaires.js", "programme.js", "interface.js", "exemples.js"]) {
     fs.copyFileSync(path.join(source, asset), path.join(clean, asset));
   }
   const flags = [
@@ -38,7 +42,7 @@ async function prepare() {
     "--disable-default-apps", "--disable-breakpad", "--disable-crash-reporter",
     "--disable-features=OptimizationHints,MediaRouter", "--disable-gpu",
     "--host-resolver-rules=MAP * ~NOTFOUND", "--no-proxy-server",
-    "--user-data-dir=" + path.join(work, "profil"), "--remote-debugging-pipe", "about:blank",
+    "--user-data-dir=" + path.join(work, "profil-" + (++launched)), "--remote-debugging-pipe", "about:blank",
   ];
   proc = spawn(browser, flags, {
     windowsHide: true, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"],
@@ -68,6 +72,14 @@ async function prepare() {
         if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.exception?.description || "Exception");
         if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") errors.push(msg.params.entry.text);
         if (msg.method === "Network.requestWillBeSent") events.push(msg.params.request.url);
+        if (msg.method === "Page.fileChooserOpened") chooser = msg.params;
+        if (msg.method === "Browser.downloadWillBegin") {
+          transfer = msg.params;
+          downloadCount++;
+        }
+        if (msg.method === "Browser.downloadProgress" && msg.params.guid === transfer?.guid) {
+          transfer.state = msg.params.state;
+        }
       }
     }
   });
@@ -83,7 +95,7 @@ async function prepare() {
       ok: v => { clearTimeout(timer); resolve(v); },
       fail: err => { clearTimeout(timer); reject(err); },
     });
-    proc.stdio[3].write(JSON.stringify({ id, method, params, sessionId: session }) + "\0");
+    proc.stdio[3].write(JSON.stringify({ id, method, params, sessionId: session || undefined }) + "\0");
   });
   console.log((await rpc("Browser.getVersion")).product);
   await rpc("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
@@ -91,6 +103,7 @@ async function prepare() {
   ({ sessionId } = await rpc("Target.attachToTarget", { targetId, flatten: true }));
   for (const api of ["Runtime", "Page", "Log", "Network"]) await rpc(api + ".enable");
   await rpc("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await rpc("Page.setInterceptFileChooserDialog", {enabled:true});
 }
 
 async function evaluate(expression) {
@@ -113,9 +126,9 @@ async function resize(width, height = 900) {
   await rpc("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
 }
 
-async function screenshot(name) {
+async function screenshot(name, captureBeyondViewport = true) {
   if (!capture) return;
-  const { data } = await rpc("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
+  const { data } = await rpc("Page.captureScreenshot", { format: "png", captureBeyondViewport });
   fs.writeFileSync(path.join(screen, name + ".png"), Buffer.from(data, "base64"));
 }
 
@@ -162,7 +175,7 @@ async function checkWidths(name) {
     await resize(w, 768);
     const result = await evaluate(`(() => {
       const doc = document.documentElement;
-      const bad = [...document.querySelectorAll('main, header, .card, .slot, .entry, .summary, .toolbar, .intro, .hint, .panel-heading, #actions, #quick, button')]
+      const bad = [...document.querySelectorAll('main, header, .card, .slot, .entry, .summary, .toolbar, .intro, .hint, .panel-heading, #actions, #quick, .file-actions, #fileFeedback, dialog[open], button')]
         .filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1)
         .map(e => [e.id || e.className, e.clientWidth, e.scrollWidth]);
       return { width:doc.clientWidth, used: doc.scrollWidth, bad };
@@ -240,9 +253,17 @@ async function verify() {
   assert.equal(await value("start"), "14:05");
   assert.equal(await value("demo"), "conflit");
   await click("#reset");
+  // L'évènement close est différé. Réouvrir avant sa livraison ne doit
+  // pas annuler la deuxième demande de remplacement.
+  assert.equal(await evaluate(`new Promise(resolve => {
+    const dialog = document.getElementById("replace");
+    dialog.addEventListener("close", () => resolve(dialog.open), {once:true});
+    dialog.querySelector("[data-close]").click();
+    document.getElementById("reset").click();
+  })`), true);
   await click("#confirm");
   assert.equal(await value("start"), "14:08");
-  console.log("OK · minuit, marge non transférable, export bloqué, correction, remplacement annulé, réinitialisation");
+  console.log("OK · minuit, marge non transférable, export bloqué, correction, annulation et réouverture immédiate");
 
   await click("#new");
   assert.equal(await evaluate("document.activeElement.id"), "start");
@@ -346,17 +367,63 @@ async function verify() {
   console.log("OK · 15 largeurs × 4 états, navigation étroite, aucune erreur de page ni requête extérieure");
 }
 
+async function closeBrowser() {
+  if (proc?.pid && proc.exitCode === null) {
+    if (rpc) await rpc("Browser.close", {}, null).catch(() => {});
+    const guard = setTimeout(() => proc.kill(), 3000);
+    await closed;
+    clearTimeout(guard);
+  }
+  sessionId = proc = rpc = chooser = undefined;
+}
+
+async function newWindow() {
+  await resize(1366, 768);
+  await rpc("Page.navigate", { url: page });
+  await until(() => evaluate("document.readyState === 'complete' && !!document.querySelector('.slot')"), "Chargement de la copie");
+  assert.equal(await evaluate("navigator.onLine"), false);
+}
+
+async function choose(file) {
+  chooser = undefined;
+  await click("#openProgram");
+  await until(() => chooser?.backendNodeId, "Sélecteur de fichiers");
+  await rpc("DOM.setFileInputFiles", { backendNodeId: chooser.backendNodeId, files: file ? [file] : [] });
+}
+
+async function save(button, name) {
+  // Chaque action utilise un répertoire neuf pour exclure une ancienne sortie.
+  const dir = fs.mkdtempSync(path.join(downloads, "lot-"));
+  transfer = null;
+  await rpc("Browser.setDownloadBehavior", { behavior:"allow", downloadPath:dir, eventsEnabled:true }, null);
+  await click(button);
+  const file = path.join(dir, name);
+  await until(() => transfer?.suggestedFilename === name && transfer.state === "completed", "Fin du transfert " + name);
+  await until(() => fs.existsSync(file) && fs.statSync(file).size > 0, "Téléchargement de " + name);
+  return file;
+}
+
 async function run() {
   try {
     await prepare();
     await verify();
+    const controls = {
+      source, work, closeBrowser, prepare, newWindow, evaluate, click, type, demo, value, content,
+      until, choose, save, screenshot, resize, checkWidths, key: key => rpc("Input.dispatchKeyEvent", key),
+      downloadCount: () => downloadCount,
+      dialogDescription: async () => {
+        const { nodes } = await rpc("Accessibility.getFullAXTree");
+        return nodes.find(node => node.role.value === "dialog")?.description?.value;
+      },
+    };
+    await require("./reprise.cjs")(controls);
+    await require("./confirmation.cjs")(controls);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(events.filter(url => !url.startsWith(pathToFileURL(clean + path.sep).href) &&
+      !/^(data:|blob:|about:)/.test(url)), []);
+    console.log("OK · deux profils hors ligne, aucune requête extérieure ni erreur de page");
   } finally {
-    if (proc?.pid && proc.exitCode === null) {
-      if (rpc) await rpc("Browser.close", {}, null).catch(() => {});
-      const guard = setTimeout(() => proc.kill(), 3000);
-      await closed;
-      clearTimeout(guard);
-    }
+    await closeBrowser();
     const target = fs.realpathSync(work);
     if (path.dirname(target) !== root || !/^\.essai-[a-zA-Z0-9]+$/.test(path.basename(target))) {
       throw new Error("Dossier d’essai inattendu, nettoyage suspendu.");
