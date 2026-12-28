@@ -10,7 +10,10 @@
   const headings = ["Séquence", "Prévu", "Minimum", "Début fixe"];
   const examples = $("demo");
   const initialIntro = $("introText").textContent;
-  let current = "dessin";
+  const fileHint = $("fileHint").textContent;
+  const example = key => ({ key, data: Exemples[key] });
+  let current = example("dessin");
+  let readId = 0;
   let pending;
   let removed;
   let dirty = false;
@@ -66,29 +69,96 @@
     $("undo").hidden = !removed;
   }
 
-  function setExample(key) {
-    current = key;
+  function fileNotice(text, refused = false) {
+    $("fileFeedback").textContent = text;
+    $("fileFeedback").classList.toggle("refused", refused);
+  }
+
+  function display(program) {
+    current = program;
+    const { key, data, imported } = program;
     examples.value = key;
-    $("introText").textContent = key === "vide" ?
+    $("introText").textContent = imported ?
+      "Adaptez les durées puis gardez une copie pour le prochain atelier." : key === "vide" ?
       "Saisissez les séquences restantes. Les horaires s’ajustent en direct." : initialIntro;
     dirty = false;
     removed = null;
-    const data = Exemples[key];
     $("start").value = data.start;
     $("end").value = data.end;
     $("tomorrow").checked = data.tomorrow;
     buildRows(data.items);
     update();
-    if (key === "vide") {
+    if (imported) {
+      const { count, times, names } = summary(data.items, answer);
+      const hours = times.map(([label, time]) => `${label} ${fullTime(time)}`);
+      fileNotice(["Programme ouvert", count, ...hours, names].join(" · "));
+    } else if (key === "vide") {
       $("start").focus();
       $("start").select();
     }
   }
 
-  function requestReplace(key) {
-    if (!dirty) return setExample(key);
-    pending = key;
-    examples.value = current;
+  const fullTime = t => clock(t).replace(" (+1)", " le lendemain");
+
+  function summary(items, { from, finish, until }) {
+    const count = `${items.length} séquence${items.length > 1 ? "s" : ""}`;
+    const times = [["Reprise", from], ["Fin calculée", finish], ["Limite", until]];
+    const names = items.slice(0, 2).map(row => row.label).join(" → ") + (items.length > 2 ? "…" : "");
+    return { count, times, names };
+  }
+
+  function showIncoming(program) {
+    const { items } = program.data;
+    // Le brouillon peut être en conflit. Seul le fichier proposé fournit ces heures.
+    const result = plan(program.data);
+    const { count, times, names } = summary(items, result);
+    const action = program === current ? "Programme à rétablir" : "Fichier à ouvrir";
+    const grid = document.createElement("div");
+    grid.className = "file-times";
+    for (const [label, time] of times) {
+      const cell = document.createElement("div");
+      const hour = document.createElement("strong");
+      const text = fullTime(time);
+      hour.textContent = text.slice(0, 5);
+      cell.append(label, " ", hour, text.slice(5));
+      grid.append(cell);
+    }
+    const lead = document.createElement("div");
+    lead.className = "file-names";
+    lead.textContent = names;
+    $("incomingSummary").replaceChildren(action + " · " + count, grid, lead);
+
+    // Une nouvelle liste repart en haut, même après lecture de la dernière ligne du fichier précédent.
+    const list = $("incomingItems").cloneNode(false);
+    for (const row of result.schedule) {
+      if (row.gap) continue;
+      const li = document.createElement("li");
+      const name = document.createElement("bdi");
+      name.textContent = row.label;
+      const info = document.createElement("div");
+      const settings = [`Prévu ${row.duration} min`];
+      if (items[row.n - 1].min !== null) settings.push(`Minimum ${row.min} min`);
+      if (row.fixed !== null) settings.push(`Début fixe ${fullTime(row.fixed)}`);
+      for (const setting of settings) {
+        const span = document.createElement("span");
+        span.textContent = setting;
+        info.append(span);
+      }
+      li.append(name, info);
+      list.append(li);
+    }
+    $("incomingItems").replaceWith(list);
+    $("incomingDetails").open = false;
+  }
+
+  function requestReplace(program) {
+    readId++;
+    if (!dirty) return display(program);
+    pending = program;
+    examples.value = current.key;
+    $("incoming").hidden = !program.imported;
+    if (program.imported) showIncoming(program);
+    else $("incomingSummary").replaceChildren();
     $("replace").showModal();
   }
 
@@ -250,6 +320,9 @@
   }
 
   function update() {
+    // Si une lecture aboutit après une autre saisie, l'édition garde la priorité.
+    readId++;
+    fileNotice("");
     const input = read();
     answer = plan(input);
     for (const el of editor.querySelectorAll("[aria-describedby=issue]")) {
@@ -260,6 +333,9 @@
     for (const el of rows.querySelectorAll(".involved")) el.classList.remove("involved");
     $("feedback").textContent = "";
     $("actions").hidden = !answer.ok;
+    $("saveProgram").disabled = !answer.ok;
+    $("fileHint").textContent = answer.ok ? fileHint :
+      "Pour enregistrer un .json, complétez ou corrigez le programme.";
     $("reset").disabled = !dirty;
     const start = Rattrape.parseTime(input.start);
     const end = Rattrape.parseTime(input.end);
@@ -290,25 +366,70 @@
   for (const b of document.querySelectorAll("[data-close]")) {
     b.addEventListener("click", () => b.closest("dialog").close());
   }
-  $("new").addEventListener("click", () => requestReplace("vide"));
+  $("new").addEventListener("click", () => requestReplace(example("vide")));
   $("reset").addEventListener("click", () => requestReplace(current));
-  examples.addEventListener("change", () => requestReplace(examples.value));
+  examples.addEventListener("change", () => requestReplace(example(examples.value)));
+  $("replace").addEventListener("close", () => {
+    // Une nouvelle demande peut déjà être affichée quand l'évènement
+    // de fermeture de la demande précédente arrive.
+    if ($("replace").open) return;
+    pending = null;
+    $("incomingSummary").replaceChildren();
+    $("incomingItems").replaceChildren();
+  });
   $("confirm").addEventListener("click", () => {
+    const program = pending;
     $("replace").close();
-    setExample(pending);
+    display(program);
   });
 
-  $("downloadBtn").addEventListener("click", () => {
-    if (!answer.ok) return;
-    const file = new Blob(["\ufeff", asText(answer)], { type: "text/plain;charset=utf-8" });
+  $("openProgram").addEventListener("click", () => {
+    readId++;
+    fileNotice("");
+    $("programFile").click();
+  });
+  $("programFile").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    const id = ++readId;
+    let data;
+    try {
+      data = await Programme.read(file);
+    } catch (err) {
+      if (id !== readId) return;
+      const reason = err instanceof Programme.FileError ? err.message : "Lecture impossible.";
+      fileNotice(`Fichier refusé. ${reason} Programme actuel conservé.`, true);
+      return;
+    }
+    if (id !== readId) return;
+    requestReplace({ key: "vide", data, imported: true });
+  });
+
+  function download(file, name) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
-    link.download = `programme-${clock(answer.from).replace(":", "")}.txt`;
+    link.download = name;
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    $("feedback").textContent = `Téléchargement demandé · ${link.download}`;
+  }
+
+  $("saveProgram").addEventListener("click", () => {
+    if (!answer.ok) return;
+    const name = `rattrape-${clock(answer.from).replace(":", "")}.json`;
+    const file = new Blob([Programme.encode(read())], { type: "application/json;charset=utf-8" });
+    download(file, name);
+    // Un téléchargement demandé ne prouve pas qu'une copie a été conservée.
+    fileNotice(`Vérifiez vos téléchargements · ${name}. Pour le modifier plus tard, choisissez « Ouvrir » dans Rattrape.`);
+  });
+  $("downloadBtn").addEventListener("click", () => {
+    if (!answer.ok) return;
+    const file = new Blob(["\ufeff", asText(answer)], { type: "text/plain;charset=utf-8" });
+    const name = `programme-${clock(answer.from).replace(":", "")}.txt`;
+    download(file, name);
+    $("feedback").textContent = `Téléchargement demandé · ${name}`;
   });
   $("copyBtn").addEventListener("click", async () => {
     if (!answer.ok) return;
@@ -325,5 +446,5 @@
     }
   });
   $("manual").addEventListener("close", () => { $("manualText").value = ""; });
-  setExample(current);
+  display(current);
 })();
