@@ -11,8 +11,9 @@ const { once } = require("node:events");
 const { setTimeout: wait } = require("node:timers/promises");
 
 const source = path.resolve(__dirname, "..");
-const browser = process.argv.slice(2).find(arg => arg !== "--captures") || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const browser = process.argv.slice(2).find(arg => !arg.startsWith("--")) || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const capture = process.argv.includes("--captures");
+const englishOnly = process.argv.includes("--en");
 const root = fs.realpathSync(__dirname);
 const work = fs.mkdtempSync(path.join(root, ".essai-"));
 const clean = path.join(work, "Copie séparée");
@@ -200,6 +201,11 @@ async function verify() {
   assert.deepEqual(await evaluate("[...document.querySelectorAll('#demo option:enabled')].map(o=>o.value)"), ["dessin", "radio", "conflit"]);
   assert.ok(await evaluate("document.getElementById('introText').textContent.includes('partez de zéro')"));
   assert.ok(await evaluate("document.getElementById('downloadBtn').getBoundingClientRect().bottom <= 768"));
+  assert.deepEqual(await evaluate("[document.documentElement.lang, location.hash, document.getElementById('language').textContent]"), ["fr", "", "English"]);
+  if (capture) {
+    await resize(1440, 900);
+    await screenshot("accueil-fr", false);
+  }
   const sample = name => fs.readFileSync(path.join(source, "exemples", name + ".txt"), "utf8").replace(/\r\n/g, "\n");
   await checkWidths("dessin");
   await click("#new");
@@ -377,9 +383,9 @@ async function closeBrowser() {
   sessionId = proc = rpc = chooser = undefined;
 }
 
-async function newWindow() {
+async function newWindow(fragment = "") {
   await resize(1366, 768);
-  await rpc("Page.navigate", { url: page });
+  await rpc("Page.navigate", { url: page + fragment });
   await until(() => evaluate("document.readyState === 'complete' && !!document.querySelector('.slot')"), "Chargement de la copie");
   assert.equal(await evaluate("navigator.onLine"), false);
 }
@@ -406,22 +412,28 @@ async function save(button, name) {
 async function run() {
   try {
     await prepare();
-    await verify();
     const controls = {
       source, work, closeBrowser, prepare, newWindow, evaluate, click, type, demo, value, content,
       until, choose, save, screenshot, resize, checkWidths, key: key => rpc("Input.dispatchKeyEvent", key),
+      insert: text => rpc("Input.insertText", { text }),
       downloadCount: () => downloadCount,
       dialogDescription: async () => {
         const { nodes } = await rpc("Accessibility.getFullAXTree");
         return nodes.find(node => node.role.value === "dialog")?.description?.value;
       },
     };
-    await require("./reprise.cjs")(controls);
-    await require("./confirmation.cjs")(controls);
+    if (!englishOnly) {
+      await verify();
+      await require("./reprise.cjs")(controls);
+      await require("./confirmation.cjs")(controls);
+      await closeBrowser();
+      await prepare();
+    }
+    await require("./english.cjs")(controls);
     assert.deepEqual(errors, []);
     assert.deepEqual(events.filter(url => !url.startsWith(pathToFileURL(clean + path.sep).href) &&
       !/^(data:|blob:|about:)/.test(url)), []);
-    console.log("OK · deux profils hors ligne, aucune requête extérieure ni erreur de page");
+    console.log(`OK · ${launched} profils hors ligne, aucune requête extérieure ni erreur de page`);
   } finally {
     await closeBrowser();
     const target = fs.realpathSync(work);
