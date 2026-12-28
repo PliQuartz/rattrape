@@ -1,0 +1,33 @@
+{
+  "format": "rattrape",
+  "schema": 1,
+  "start": "23:42",
+  "end": "00:26",
+  "tomorrow": true,
+  "items": [
+    {
+      "label": "Set up telescopes",
+      "duration": 12,
+      "min": 6,
+      "fixed": null
+    },
+    {
+      "label": "Read the sky map",
+      "duration": 12,
+      "min": 9,
+      "fixed": null
+    },
+    {
+      "label": "Count meteors",
+      "duration": 10,
+      "min": null,
+      "fixed": "00:00"
+    },
+    {
+      "label": "Share notes at the café",
+      "duration": 9,
+      "min": null,
+      "fixed": null
+    }
+  ]
+}

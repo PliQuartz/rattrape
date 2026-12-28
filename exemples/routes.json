@@ -1,0 +1,16 @@
+{
+  "format": "rattrape",
+  "schema": 1,
+  "start": "10:07",
+  "end": "10:50",
+  "tomorrow": false,
+  "items": [
+    {"label": "East route report", "duration": 10, "min": 6, "fixed": null},
+    {"label": "West route report", "duration": 10, "min": 6, "fixed": null},
+    {"label": "Questions from the floor", "duration": 7, "min": 3, "fixed": null},
+    {"label": "Audio check", "duration": 3, "min": 3, "fixed": null},
+    {"label": "Guest engineer joins", "duration": 10, "min": 10, "fixed": "10:30"},
+    {"label": "Vote on the route", "duration": 5, "min": 5, "fixed": null},
+    {"label": "Assign follow-up", "duration": 2, "min": 2, "fixed": null}
+  ]
+}
