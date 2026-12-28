@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="author" content="PliQuartz">
-  <meta name="description" content="Recalculez les horaires d’un atelier, gardez les heures fixes et conservez un programme modifiable sur votre appareil. Fonctionne hors ligne.">
+  <meta name="description" content="Recalculez les horaires d’un atelier, gardez les heures fixes et conservez un programme modifiable sur votre appareil. Fonctionne hors ligne." data-en-content="Adjust a workshop schedule, keep fixed start times and save a plan on your device. Works offline.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
-  <title>Rattrape · Recaler un atelier</title>
+  <title data-en="Rattrape · Reschedule a workshop">Rattrape · Recaler un atelier</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="horaires.js"></script>
@@ -44,125 +44,147 @@
           <path d="M11 10a16.5 16.5 0 1 1 0 20M25 10v10l7 4M3 15h10M1 21h8M5 27h7"/>
         </svg>Rattrape
       </div>
-      <span class="offline"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Utilisable hors ligne</span>
-      <button id="help" class="subtle"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Mode d’emploi</button>
+      <span class="offline"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span data-en="Works offline">Utilisable hors ligne</span></span>
+      <button id="language" type="button" lang="en" title="Switch to English">English</button>
+      <button id="help" class="subtle"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span class="help-full" data-en="Quick guide">Mode d’emploi</span><span class="help-short" data-en="Help">Aide</span></button>
     </div>
   </header>
 
   <main class="wrap">
-    <noscript>Activez JavaScript dans ce navigateur pour recalculer les horaires localement.</noscript>
+    <noscript>Activez JavaScript pour recalculer les horaires localement. <span lang="en">Enable JavaScript to adjust the schedule on this device.</span></noscript>
     <section class="intro" aria-labelledby="title">
       <div>
-        <h1 id="title">Recaler un atelier</h1>
+        <h1 id="title" data-en="Reschedule a workshop">Recaler un atelier</h1>
         <p id="introText">Modifiez l’exemple ou partez de zéro. Les horaires s’ajustent en direct.</p>
       </div>
       <div class="toolbar">
         <label class="picker">
-          <span class="compact-picker" aria-hidden="true">Exemples</span>
-          <select id="demo" aria-label="Choisir un exemple" autocomplete="off">
-            <option value="vide" disabled hidden>Choisir un exemple</option>
-            <option value="dessin">Exemple · Dessin</option>
-            <option value="radio">Exemple · Radio de nuit</option>
-            <option value="conflit">Exemple · Conflit</option>
+          <span class="compact-picker" aria-hidden="true" data-en="Examples">Exemples</span>
+          <select id="demo" aria-label="Choisir un exemple" data-en-label="Choose an example" autocomplete="off">
+            <option value="vide" disabled hidden data-en="Choose an example">Choisir un exemple</option>
+            <option value="dessin" data-en="Example · Drawing">Exemple · Dessin</option>
+            <option value="radio" data-en="Example · Night radio">Exemple · Radio de nuit</option>
+            <option value="conflit" data-en="Example · Conflict">Exemple · Conflit</option>
           </select>
           <svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>
         </label>
-        <button class="dark" id="new"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>Nouveau programme</button>
+        <button class="dark" id="new"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg><span data-en="New plan">Nouveau programme</span></button>
       </div>
     </section>
-    <input id="programFile" type="file" hidden accept=".json,application/json" autocomplete="off" aria-label="Fichier de programme Rattrape">
+    <input id="programFile" type="file" hidden accept=".json,application/json" autocomplete="off" aria-label="Fichier de programme Rattrape" data-en-label="Rattrape plan file">
     <div class="workspace">
       <section id="editor" aria-labelledby="editorTitle" class="card">
         <div class="panel-heading file-heading">
-          <h2 id="editorTitle">Programme restant</h2>
-          <div class="file-actions" role="group" aria-label="Programme modifiable">
-            <button id="openProgram" title="Ouvrir un programme enregistré sur cet appareil" aria-describedby="fileHint"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg>Ouvrir</button>
-            <button id="saveProgram" title="Télécharger une copie modifiable du programme" aria-describedby="fileHint" disabled><svg class="icon" aria-hidden="true"><use href="#disk"/></svg>Enregistrer</button>
+          <h2 id="editorTitle" data-en="Remaining activities">Programme restant</h2>
+          <div class="file-actions" role="group" aria-label="Programme modifiable" data-en-label="Editable plan">
+            <button id="openProgram" title="Ouvrir un programme enregistré sur cet appareil" data-en-title="Open a saved plan from this device" aria-describedby="fileHint"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg><span data-en="Open">Ouvrir</span></button>
+            <button id="saveProgram" title="Télécharger une copie modifiable du programme" data-en-title="Download an editable copy of the plan" aria-describedby="fileHint" disabled><svg class="icon" aria-hidden="true"><use href="#disk"/></svg><span data-en="Save">Enregistrer</span></button>
           </div>
         </div>
         <p id="fileHint">« Enregistrer » crée un fichier .json à rouvrir dans Rattrape.</p>
         <p id="fileFeedback" role="status" aria-atomic="true"></p>
-        <a id="quick" href="#output"><span></span><b>Voir</b></a>
+        <a id="quick" href="#output"><span></span><b data-en="View">Voir</b></a>
         <div class="time-controls">
-          <label for="start">Reprise
+          <label for="start"><span data-en="Restart">Reprise</span>
             <span class="timebox"><svg class="icon" aria-hidden="true"><use href="#watch"/></svg><input id="start" type="text" spellcheck="false" autocomplete="off" inputmode="numeric" placeholder="hh:mm" required></span>
           </label>
           <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
-          <label for="end">Fin limite
+          <label for="end"><span data-en="Deadline">Fin limite</span>
             <span class="timebox"><svg class="icon" aria-hidden="true"><use href="#watch"/></svg><input id="end" type="text" spellcheck="false" autocomplete="off" inputmode="numeric" placeholder="hh:mm" required></span>
           </label>
         </div>
         <div class="date-options">
           <span id="capacity"></span>
-          <label><input id="tomorrow" type="checkbox" autocomplete="off">Fin le lendemain</label>
+          <label><input id="tomorrow" type="checkbox" autocomplete="off"><span data-en="Ends next day">Fin le lendemain</span></label>
         </div>
         <div class="editor-table">
           <div class="grid labels" aria-hidden="true">
-            <span>Séquence</span><span>Prévu</span><span>Minimum</span><span>Début fixe</span>
+            <span data-en="Activity">Séquence</span><span data-en="Planned">Prévu</span><span>Minimum</span><span data-en="Fixed start">Début fixe</span>
           </div>
           <div id="rows"></div>
           <div class="row-commands">
             <button id="add" class="text-btn"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>Ajouter une séquence</button>
-            <button id="undo" class="text-btn" hidden>Annuler le retrait</button>
-            <button id="reset" class="text-btn"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Rétablir</button>
+            <button id="undo" class="text-btn" hidden data-en="Undo removal">Annuler le retrait</button>
+            <button id="reset" class="text-btn"><svg class="icon" aria-hidden="true"><use href="#back"/></svg><span data-en="Reset">Rétablir</span></button>
           </div>
         </div>
-        <p class="hint" id="tip"><svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>Durées en minutes. Laissez le <b>minimum</b> vide pour garder la durée prévue. Remplissez <b>début fixe</b> seulement si l’heure est imposée.</span></p>
+        <p class="hint" id="tip"><svg class="icon" aria-hidden="true"><use href="#info"/></svg><span data-language="en" lang="en" hidden>Use minutes. Leave <b>Minimum</b> blank to keep the planned duration. Set a <b>Fixed start</b> only if the time cannot move.</span><span data-language="fr" lang="fr">Durées en minutes. Laissez le <b>minimum</b> vide pour garder la durée prévue. Remplissez <b>début fixe</b> seulement si l’heure est imposée.</span></p>
       </section>
 
-      <section id="output" tabindex="-1" class="card" aria-label="Nouvel horaire">
+      <section id="output" tabindex="-1" class="card" aria-label="Nouvel horaire" data-en-label="Updated schedule">
         <div id="result"></div>
         <div id="actions">
-          <button id="copyBtn"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Copier</button>
-          <button id="downloadBtn" class="dark"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Télécharger le .txt</button>
+          <button id="copyBtn"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span data-en="Copy">Copier</span></button>
+          <button id="downloadBtn" class="dark"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-en="Download .txt">Télécharger le .txt</span></button>
         </div>
         <div id="feedback" role="status"></div>
       </section>
     </div>
     <div id="status" class="sr" role="status" aria-atomic="true"></div>
-    <footer>Aucune sauvegarde automatique. Gardez le .json pour modifier votre programme et le .txt pour partager l’horaire.</footer>
+    <footer data-en="No autosave. Keep the .json file to edit your plan and the .txt file to share the schedule.">Aucune sauvegarde automatique. Gardez le .json pour modifier votre programme et le .txt pour partager l’horaire.</footer>
   </main>
 
   <dialog id="guide" aria-labelledby="guideTitle">
     <div class="panel-heading">
-      <h2 id="guideTitle">Mode d’emploi</h2>
-      <button data-close class="icon-btn" aria-label="Fermer le mode d’emploi"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <h2 id="guideTitle" data-en="How to use Rattrape">Mode d’emploi</h2>
+      <button data-close class="icon-btn" aria-label="Fermer le mode d’emploi" data-en-label="Close instructions"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
-    <ol>
-      <li><b>Essayez le retard.</b> Dans l’exemple Dessin, reprenez à 09:15. Le tour de table passe à 5 min, les croquis à 10 min. À 09:16, il manque une minute avant la visio de 09:30.</li>
-      <li><b>Choisissez « Nouveau programme » pour partir de zéro.</b> Entrez l’heure réelle de reprise et la fin limite. Utilisez 09:05 ou 0905. Cochez « Fin le lendemain » pour passer minuit. Les horaires du lendemain portent la mention (+1).</li>
-      <li><b>Ajoutez uniquement ce qui reste à faire.</b> Donnez un nom et une durée prévue en minutes entières. Le minimum est la durée la plus courte acceptable. Vide, il vaut la durée prévue. Le menu à trois points déplace ou retire une ligne.</li>
-      <li><b>Protégez les rendez-vous.</b> « Début fixe » impose l’heure de départ de la ligne. Sa durée reste ajustable si vous avez indiqué un minimum plus court.</li>
-      <li><b>Pour reprendre cet atelier, choisissez « Enregistrer ».</b> Une fois le programme réalisable, gardez la copie .json dans vos téléchargements. À la prochaine séance, revenez dans Rattrape, cliquez sur « Ouvrir » et choisissez ce fichier. Modifiez une durée puis enregistrez une nouvelle copie.</li>
-      <li><b>Pour partager l’horaire, téléchargez le .txt.</b> Le texte montre les horaires, les réductions et les marges. Il ne se réimporte pas.</li>
-    </ol>
-    <h3>Garder une copie</h3>
-    <p>Rien ne s’enregistre automatiquement. Le .json contient les noms et les réglages en clair. Vérifiez le téléchargement avant de fermer la page. Si le navigateur propose d’écraser un fichier, changez le nom pour conserver les deux copies.</p>
-    <p>Si vous avez modifié le programme, vérifiez le fichier avant de le remplacer. La fin calculée correspond à la dernière séquence. Elle peut précéder la limite. Dépliez « Détail des séquences » pour comparer les réglages de deux copies.</p>
-    <p>« Remplacer » efface les modifications à l’écran. « Annuler » ou Échap les garde. « Rétablir » revient au dernier programme ouvert ou à l’exemple de départ. Si le fichier est illisible ou si son programme est impossible, la saisie en cours reste intacte.</p>
-    <h3>Qui cède du temps ?</h3>
-    <p>Avant chaque début fixe et jusqu’à la fin limite, les séquences cèdent des minutes en proportion de leur souplesse (prévu moins minimum). À priorité égale, la première ligne cède une minute. Le temps en trop reste visible comme marge. Une marge après un rendez-vous ne peut pas résoudre un retard avant celui-ci.</p>
-    <p>Un programme couvre au plus 24 heures et 40 séquences. Les heures suivent un cadran de 24 heures, sans changement d’heure saisonnier. Le calcul fonctionne hors connexion.</p>
-    <button class="dark" data-close>Revenir au programme</button>
+    <div lang="fr" data-language="fr">
+      <ol>
+        <li><b>Essayez le retard.</b> Dans l’exemple Dessin, reprenez à 09:15. Le tour de table passe à 5 min, les croquis à 10 min. À 09:16, il manque une minute avant la visio de 09:30.</li>
+        <li><b>Choisissez « Nouveau programme » pour partir de zéro.</b> Entrez l’heure réelle de reprise et la fin limite. Utilisez 09:05 ou 0905. Cochez « Fin le lendemain » pour passer minuit. Les horaires du lendemain portent la mention (+1).</li>
+        <li><b>Ajoutez uniquement ce qui reste à faire.</b> Donnez un nom et une durée prévue en minutes entières. Le minimum est la durée la plus courte acceptable. Vide, il vaut la durée prévue. Le menu à trois points déplace ou retire une ligne.</li>
+        <li><b>Protégez les rendez-vous.</b> « Début fixe » impose l’heure de départ de la ligne. Sa durée reste ajustable si vous avez indiqué un minimum plus court.</li>
+        <li><b>Pour reprendre cet atelier, choisissez « Enregistrer ».</b> Une fois le programme réalisable, gardez la copie .json dans vos téléchargements. À la prochaine séance, revenez dans Rattrape, cliquez sur « Ouvrir » et choisissez ce fichier. Modifiez une durée puis enregistrez une nouvelle copie.</li>
+        <li><b>Pour partager l’horaire, téléchargez le .txt.</b> Le texte montre les horaires, les réductions et les marges. Il ne se réimporte pas.</li>
+      </ol>
+      <h3>Garder une copie</h3>
+      <p>Rien ne s’enregistre automatiquement. Le .json contient les noms et les réglages en clair. Vérifiez le téléchargement avant de fermer la page. Si le navigateur propose d’écraser un fichier, changez le nom pour conserver les deux copies.</p>
+      <p>Si vous avez modifié le programme, vérifiez le fichier avant de le remplacer. La fin calculée correspond à la dernière séquence. Elle peut précéder la limite. Dépliez « Détail des séquences » pour comparer les réglages de deux copies.</p>
+      <p>« Remplacer » efface les modifications à l’écran. « Annuler » ou Échap les garde. « Rétablir » revient au dernier programme ouvert ou à l’exemple de départ. Si le fichier est illisible ou si son programme est impossible, la saisie en cours reste intacte.</p>
+      <p>Le bouton English change la langue. Seuls les noms intacts des exemples sont traduits. Les noms saisis ou importés restent tels quels. Le même fichier .json fonctionne dans les deux langues.</p>
+      <h3>Qui cède du temps ?</h3>
+      <p>Avant chaque début fixe et jusqu’à la fin limite, les séquences cèdent des minutes en proportion de leur souplesse (prévu moins minimum). À priorité égale, la première ligne cède une minute. Le temps en trop reste visible comme marge. Une marge après un rendez-vous ne peut pas résoudre un retard avant celui-ci.</p>
+      <p>Un programme couvre au plus 24 heures et 40 séquences. Les heures suivent un cadran de 24 heures, sans changement d’heure saisonnier. Le calcul fonctionne hors connexion.</p>
+    </div>
+    <div lang="en" data-language="en" hidden>
+      <ol>
+        <li><b>Try a late start.</b> In Drawing, set Restart to 09:15. You still have 5 minutes for introductions and 10 for sketching. At 09:16, you’re one minute short before the 09:30 video call.</li>
+        <li><b>Choose New plan</b> to start from scratch. Enter the time you can restart and your deadline. Use 09:05 or 0905. Select “Ends next day” to go past midnight. Times on the next day show (+1).</li>
+        <li><b>Add the remaining activities in order.</b> Enter a name and a planned duration in whole minutes. A minimum is the shortest time you can accept. Leave it blank to keep the full duration. The three-dot menu moves or removes a row.</li>
+        <li><b>Set a fixed start</b> for an activity that must begin at a particular time. It can still get shorter if you set a lower minimum.</li>
+        <li><b>Save an editable plan.</b> Once the plan fits, choose Save and keep the .json file. Next time, open Rattrape, choose Open and select that file. Edit a duration and save another copy.</li>
+        <li><b>Share the schedule</b> with Copy or Download .txt. The text shows times, cuts and free time. To reopen a plan, use the .json file.</li>
+      </ol>
+      <h3>Keeping your work</h3>
+      <p>There is no autosave. The .json file contains names and settings in plain text. Check your downloads before you close the page. If your browser offers to overwrite a file, change the name to keep both copies.</p>
+      <p>When you have edits on screen, check the incoming plan before replacing them. The last activity may end before the deadline. Expand “Activity details” to compare the original settings of similar plans.</p>
+      <p>Replace discards your edits. Cancel or Escape keeps them. Reset goes back to the last plan you opened or the original example. If a file cannot be read or its plan does not fit, your edits stay in place.</p>
+      <p>Choose Français to switch languages. Entered or imported names stay as written. Only untouched example names change. The .json files work in either language.</p>
+      <h3>Where do the minutes come from?</h3>
+      <p>Before each fixed start and before the deadline, activities with more time above their minimum generally give up more minutes. If two have equal priority, the earlier row gives up a minute first. Free time after an appointment cannot make up for a delay before it.</p>
+      <p>Use up to 40 activities over at most 24 hours. Times use a single 24-hour clock without daylight saving adjustments. The app works offline.</p>
+    </div>
+    <button class="dark" data-close data-en="Back to plan">Revenir au programme</button>
   </dialog>
 
   <dialog id="replace" aria-labelledby="replaceTitle" aria-describedby="incomingSummary replaceWarning">
-    <h2 id="replaceTitle">Remplacer ce programme ?</h2>
+    <h2 id="replaceTitle" data-en="Replace this plan?">Remplacer ce programme ?</h2>
     <div id="incoming" hidden>
       <div id="incomingSummary"></div>
       <details id="incomingDetails">
-        <summary>Détail des séquences</summary>
-        <ol id="incomingItems" aria-label="Réglages du programme proposé" tabindex="0"></ol>
+        <summary data-en="Activity details">Détail des séquences</summary>
+        <ol id="incomingItems" aria-label="Réglages du programme proposé" data-en-label="Incoming plan settings" tabindex="0"></ol>
       </details>
     </div>
-    <p id="replaceWarning">« Remplacer » efface les modifications à l’écran. Annulez pour les garder.</p>
-    <div class="confirm-bar"><button data-close autofocus>Annuler</button><button id="confirm" class="dark">Remplacer</button></div>
+    <p id="replaceWarning" data-en="Replace discards your changes. Choose Cancel to keep them.">« Remplacer » efface les modifications à l’écran. Annulez pour les garder.</p>
+    <div class="confirm-bar"><button data-close autofocus data-en="Cancel">Annuler</button><button id="confirm" class="dark" data-en="Replace">Remplacer</button></div>
   </dialog>
   <dialog id="manual" aria-labelledby="manualTitle">
-    <h2 id="manualTitle">Copie manuelle</h2>
-    <p>Le navigateur n’a pas permis la copie directe. Copiez le texte sélectionné avec Ctrl+C ou le menu de votre appareil.</p>
-    <textarea aria-label="Horaire à copier" id="manualText" rows="9" readonly></textarea>
-    <button data-close class="dark">Fermer</button>
+    <h2 id="manualTitle" data-en="Copy manually">Copie manuelle</h2>
+    <p data-en="Your browser blocked copying. Copy the selected text with Ctrl+C or your device’s menu.">Le navigateur n’a pas permis la copie directe. Copiez le texte sélectionné avec Ctrl+C ou le menu de votre appareil.</p>
+    <textarea aria-label="Horaire à copier" data-en-label="Schedule to copy" id="manualText" rows="9" readonly></textarea>
+    <button data-close class="dark" data-en="Close">Fermer</button>
   </dialog>
 </body>
 </html>

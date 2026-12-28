@@ -1,8 +1,14 @@
 # Rattrape
 
-**Votre atelier prend du retard. La visio reste à 09:30.**
+**Votre atelier prend du retard. La visio reste à 09:30.**<br>
+Your workshop is running late. The call still starts at 09:30.
 
-[**Essayer en ligne · Try it online**](https://pliquartz.github.io/rattrape/) · [**Télécharger le ZIP hors ligne · Offline ZIP**](https://github.com/PliQuartz/rattrape/releases/download/v1.1.0/rattrape-1.1.0.zip)
+[**Essayer en français**](https://pliquartz.github.io/rattrape/) · [**Try in English**](https://pliquartz.github.io/rattrape/#en) · [**ZIP hors ligne · Offline ZIP**](https://github.com/PliQuartz/rattrape/releases/download/v1.2.0/rattrape-1.2.0.zip)
+
+[Guide en français](#français) · [English guide](#english)
+
+Hors ligne, extrayez tout le ZIP et ouvrez `index.html`.<br>
+Offline, extract the entire ZIP, open `index.html` and choose **English**.
 
 Dans **Dessin**, réglez **Reprise** sur `09:15`. Le tour de table et les croquis tiennent encore. Essayez `09:16`. Il manque une minute.
 
@@ -21,23 +27,67 @@ Les croquis occupent maintenant les quatorze minutes avant la visio. Pour garder
 
 </details>
 
-**Nouveau dans la version 1.1** · [Enregistrez un programme modifiable](#reprendre-un-atelier) et reprenez-le à la séance suivante. Le JSON garde vos durées prévues et vos contraintes. Le TXT donne l’horaire à transmettre.
+[Enregistrez un programme modifiable](#reprendre-un-atelier) et reprenez-le à la séance suivante. Le JSON garde vos durées prévues et vos contraintes. Le TXT donne l’horaire à transmettre.
 
-[Mode d’emploi](#français) · [Tests](tests/README.md) · [Licence MIT](LICENSE)
+[Tests](tests/README.md) · [Licence MIT](LICENSE)
 
-![Rattrape dans un navigateur, avec les commandes de reprise et l’horaire ajusté de l’atelier Dessin.](apercu.png)
+![Dessin à 09:12. Le tour de table dure 6 minutes et les croquis 12 minutes. La visio reste à 09:30.](apercu.png)
 
-## Quick start
+## English
 
-**Your workshop is running late. Your guest still joins at 09:30.** Rattrape trims activities down to the minimums you set. It flags the first conflict when the schedule no longer fits.
+Rattrape shortens activities within your limits. If the plan no longer fits, it tells you how many minutes are missing before the next fixed start or the deadline.
 
-[Try the demo](https://pliquartz.github.io/rattrape/) or extract the offline ZIP and open `index.html` in Chrome or Edge. In **Dessin**, set **Reprise** to `09:15`. Five minutes for introductions and ten for sketching still fit. At `09:16`, you’re one minute short. Return to `09:15`.
+[Open in English](https://pliquartz.github.io/rattrape/#en) in Chrome or Edge. The link sets the language. To resume a workshop, choose **Open** and select your saved JSON file. Imported names stay as written.
 
-- **Télécharger le .txt** downloads the revised schedule to share.
-- **Enregistrer** downloads an editable JSON file to keep. Choose **Ouvrir** to restore it. If you have changes on screen, check the incoming programme and choose **Remplacer** to discard your edits or **Annuler** to keep them.
-- Each download creates a separate copy. Give it a distinct name. The JSON contains activity names and times in plain text. There is no autosave. Keep sensitive details out of files you share.
+### A one-minute delay
 
-The interface is in French. Choose **Nouveau programme** to enter your own agenda. You can schedule up to 40 activities in a single day or across midnight, within 24 hours. The app uses one local clock and does not adjust for daylight saving changes.
+In **Drawing**, change **Restart** from `09:12` to `09:15`. Sketching ends just as the 09:30 call starts. Try `09:16`. You’re one minute short. On a small screen, choose **View**. You can export again once the plan fits.
+
+Choose what to move based on what your guest needs. Try each option from the original order at `09:16`.
+
+- **Your guest gives instructions.** Open the three-dot menu for **Sketching in pairs** and choose **Move down** once. Introductions end at 09:26. There are four minutes to connect. Sketching starts at 09:45.
+- **Your guest needs to see the sketches.** Use **Move down** twice on **Introductions**. The first move alone leaves the conflict. To allow four minutes to connect, set **Planned** for **Sketching in pairs** to 10. Sketching runs from 09:16 to 09:26. Introductions start at 09:45.
+
+To try your own schedule, choose **New plan**. **Replace** discards edits on screen. **Cancel** or Escape keeps them. **Reset** returns to the last opened file or the original example.
+
+![Rattrape’s Drawing workshop restarts at 09:15. Introductions take 5 minutes and sketching takes 10, keeping the guest video call at 09:30. The revised schedule ends at 10:15 with no time to spare.](apercu-en.png)
+
+### Enter a plan
+
+Use a 24-hour clock, for example `09:05` or `0905`. Set the time you can resume and the **Deadline**. Select **Ends next day** to go past midnight. The schedule marks times on the next day with (+1).
+
+| Field | What to enter |
+| --- | --- |
+| Activity | Name of a remaining activity |
+| Planned | How many whole minutes you would like |
+| Minimum | Shortest acceptable duration. Leave blank to keep the full duration. |
+| Fixed start | Exact start time, only for activities that cannot move |
+
+Use **Add activity** to enter each row. Tab moves between fields. The three-dot menu lets you move or remove a row. **Undo removal** restores the last removed row until you add, remove or move another one.
+
+A fixed start protects the time, and a blank minimum protects the duration. Activities with more room to shorten generally give up more minutes. Free time after a fixed start cannot fix a delay before it. The schedule shows the revised durations and the time cut from each row.
+
+### Give two groups equal time
+
+Open [routes.json](exemples/routes.json) from the extracted folder. At 10:07, one group gets seven minutes and the other gets eight. A minimum sets a floor. It cannot guarantee equal speaking time.
+
+To promise eight minutes to each group, set **Planned** to 8 on both reports and clear both **Minimum** fields. Four minutes remain for questions and three for audio checks before the guest joins at 10:30. Try a 10:08 restart, then 10:09. The first still works. The second is one minute short.
+
+### Reopen an overnight workshop
+
+1. Choose **Open** and select [stargazing.json](exemples/stargazing.json) from the extracted `exemples` folder. If prompted, check the incoming plan and choose **Replace** only when you are ready to discard your edits.
+2. At 23:42 there are 18 minutes before the meteor count. Setup takes 8 minutes and the sky map takes 10. The count starts at midnight. The last activity ends at 00:19, seven minutes before the deadline.
+3. Try `23:46` for **Restart**. You are one minute short. Go back to `23:42`, then use **Download .txt** and compare the [expected schedule](exemples/stargazing.txt). **Copy** gives the same text.
+4. Choose **Save** and check your downloads for `rattrape-2342.json`. Close and reopen the page. Choose **English**, then **Open** and select the downloaded file. The first two planned durations are still 12 minutes each.
+5. Change a duration and try opening your saved file again. **Activities end** shows when the last activity finishes. **Deadline** is the latest allowed finish. To check a similar copy, expand **Activity details** for the original durations, minimums and fixed starts. From **Cancel**, use Shift+Tab and Enter to expand it, then Tab to scroll the list. Press Escape to keep your edit.
+
+**Keep an editable copy.** There is no autosave. **Save** requests a JSON download. The TXT is for sharing and cannot be reopened as a plan. Check each download before closing the page. If your browser offers to overwrite an earlier copy, change the name to keep both. Copy numbers for JSON and TXT files can differ.
+
+Switch languages with **English** or **Français**. Only untouched example names change. Names you type or import stay in their original language. The same JSON file works in either interface. The text export uses the current language for headings, time cuts and free time.
+
+**Limits.** Use 1 to 40 activities over at most 24 hours with one local clock. There is no automatic adjustment for daylight saving changes. A plan file must be a valid UTF-8 Rattrape JSON file of at most 64 KiB. A rejected file leaves the current plan untouched. The files contain names and times in plain text. Check them before sharing.
+
+[Report a problem](https://github.com/PliQuartz/rattrape/issues) with your version, browser and a fictional example. Include the times and durations, the result you expected and what you saw. Leave out participants’ details.
 
 ## Français
 
@@ -45,10 +95,16 @@ Un atelier a pris du retard. Indiquez ce qu’il reste à faire, la durée minim
 
 ## Obtenir un premier résultat
 
-1. [Ouvrez la démo](https://pliquartz.github.io/rattrape/) ou extrayez le ZIP entier puis ouvrez **index.html** dans Chrome ou Edge. Aucun compte n’est nécessaire.
+1. [Ouvrez la démo](https://pliquartz.github.io/rattrape/) dans Chrome ou Edge ou extrayez le ZIP entier et ouvrez `index.html`. La page s’ouvre en français. Aucun compte n’est nécessaire.
 2. L’exemple **Dessin** s’affiche. Il est 09:12 et la visio commence à 09:30. Les deux premières séquences occupent maintenant 6 et 12 minutes. La fin reste à 10:15.
 3. Remplacez **Reprise** par `0915`. Les durées passent à 5 et 10 minutes. Essayez `0916` pour voir la minute qui manque. Revenez à `0915`.
 4. Cliquez sur **Télécharger le .txt**. Ouvrez `programme-0915.txt` dans vos téléchargements. La première ligne du déroulé va de 09:15 à 09:20. La visio commence toujours à 09:30.
+
+### Changer de langue
+
+**English** passe en anglais. **Français** revient au français. Seuls les noms intacts des exemples sont traduits. Les noms saisis ou importés restent tels quels. Le même JSON s’ouvre dans les deux langues. Le TXT et la copie de l’horaire utilisent la langue active.
+
+Le [lien en anglais](https://pliquartz.github.io/rattrape/#en) sélectionne la langue. Il ne contient aucune donnée de l’atelier. Pour conserver un programme modifiable, choisissez **Enregistrer**.
 
 ## Saisir votre programme
 
@@ -107,6 +163,12 @@ Choisissez un exemple dans la liste à côté de **Nouveau programme**. En cas d
 
 Le [texte de référence de Dessin](exemples/dessin.txt) correspond à la reprise initiale de 09:12.
 
+### Donner le même temps de parole à deux groupes
+
+Ouvrez [routes.json](exemples/routes.json) dans le dossier extrait. À 10:07, l’Est dispose de sept minutes et l’Ouest de huit. Un minimum fixe un plancher. Il ne garantit pas une durée identique.
+
+Pour donner huit minutes à chacun, mettez **Prévu** à 8 sur les deux premières lignes et videz leurs champs **Minimum**. Il reste quatre minutes de questions et trois minutes de vérification du son avant l’intervention de 10:30. À 10:08, chacun dispose encore de huit minutes. À 10:09, il manque une minute.
+
 ## Comprendre le calcul
 
 Rattrape adapte la méthode de Sainte-Laguë à la répartition des minutes à retirer, en respectant les durées minimales et les horaires fixes.
@@ -117,21 +179,21 @@ La souplesse d’une ligne est la différence entre sa durée prévue et son min
 
 Pour attribuer chaque minute de réduction, l’outil compare les valeurs `souplesse / (2 × minutes déjà retirées + 1)` des lignes encore réductibles. La plus grande valeur l’emporte. En cas d’égalité, la première ligne passe en premier. Si même les minimums ne tiennent pas, l’outil signale le premier conflit et suspend l’export.
 
-## Périmètre de la version 1
+## Limites
 
 - Une seule suite d’activités, de 1 à 40 lignes, sur 24 heures au maximum. Les pauses à préserver doivent avoir leur propre ligne.
 - Durées de 1 à 1 440 minutes. Noms sur une ligne de texte simple, au plus 100 unités UTF-16. Certains symboles en occupent deux.
 - Une seule heure locale, sans gestion des dates, des fuseaux ni des changements d’heure. Si la fin est le lendemain, une heure fixe antérieure à la reprise est placée le lendemain.
 - L’outil ne suit pas le temps qui passe. Pour recaler à nouveau, retirez les séquences terminées et actualisez l’heure de reprise. Vérifiez vos contraintes avant de transmettre l’horaire.
 
-Les trois exemples intégrés et le [programme de gravure](exemples/gravure.json) sont fictifs. Les [tests facultatifs](tests/README.md) sont indépendants de l’utilisation quotidienne.
+Les trois exemples intégrés, le [programme de gravure](exemples/gravure.json) et la [soirée d’observation en anglais](exemples/stargazing.json) sont fictifs. Les [tests facultatifs](tests/README.md) sont indépendants de l’utilisation quotidienne.
 
 ## Signaler un problème ou contribuer
 
-Ouvrez une issue avec la version, le navigateur et un programme fictif. Donnez les horaires, les durées et les minimums. Comparez le résultat attendu avec celui qui s’affiche. Évitez les noms des participants.
+[Signalez le problème](https://github.com/PliQuartz/rattrape/issues) avec la version, le navigateur et un programme fictif. Donnez les horaires, les durées et les minimums. Comparez le résultat attendu avec celui qui s’affiche. Évitez les noms des participants.
 
-Pour proposer une correction, ajoutez un test qui reproduit le problème. Lancez `node --test tests/calcul.test.cjs tests/programme.test.cjs` depuis le dossier du projet et indiquez les essais effectués dans la pull request.
+Pour proposer une correction, ajoutez un test qui reproduit le problème. Lancez `node --test tests/calcul.test.cjs tests/programme.test.cjs tests/langues.test.cjs tests/ateliers.test.cjs` depuis le dossier du projet et indiquez les essais effectués dans la pull request.
 
 ---
 
-**PliQuartz** · Rattrape 1.1.0 · [MIT](LICENSE)
+**PliQuartz** · Rattrape 1.2.0 · [MIT](LICENSE)
