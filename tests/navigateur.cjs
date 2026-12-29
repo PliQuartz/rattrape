@@ -27,6 +27,7 @@ let launched = 0;
 let chooser;
 let transfer;
 let downloadCount = 0;
+let refusedReloads = 0;
 const events = [];
 const errors = [];
 
@@ -74,6 +75,10 @@ async function prepare() {
         if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") errors.push(msg.params.entry.text);
         if (msg.method === "Network.requestWillBeSent") events.push(msg.params.request.url);
         if (msg.method === "Page.fileChooserOpened") chooser = msg.params;
+        if (msg.method === "Page.javascriptDialogOpening" && msg.params.type === "beforeunload") {
+          rpc("Page.handleJavaScriptDialog", { accept: false }, msg.sessionId)
+            .then(() => refusedReloads++, error => errors.push(error.message));
+        }
         if (msg.method === "Browser.downloadWillBegin") {
           transfer = msg.params;
           downloadCount++;
@@ -373,6 +378,58 @@ async function verify() {
   console.log("OK · 15 largeurs × 4 états, navigation étroite, aucune erreur de page ni requête extérieure");
 }
 
+// Vraie demande de rechargement après interaction, sans sauvegarder le travail.
+async function checkLeaving() {
+  await demo("dessin");
+  await click("#confirm");
+  const origin = await evaluate("performance.timeOrigin");
+  const refuse = async () => {
+    const n = refusedReloads;
+    await rpc("Page.reload");
+    await until(() => refusedReloads === n + 1, "Confirmation de départ absente");
+    assert.equal(await evaluate("performance.timeOrigin"), origin);
+  };
+  // Une même ligne peut avoir été saisie dans les deux langues.
+  for (const other of ["Introductions", "Tour de table"]) {
+    await type("label-0", other.slice(0, -1));
+    await click("#language");
+    await evaluate("document.getElementById('label-0').focus()");
+    await rpc("Input.insertText", { text: other.at(-1) });
+    // Le nom coïncide avec l’exemple, mais ne se traduira plus.
+    assert.equal(await value("label-0"), other);
+    await refuse();
+    assert.equal(await value("label-0"), other);
+    await click("#language");
+    assert.equal(await value("label-0"), other);
+    await refuse();
+    assert.equal(await value("label-0"), other);
+    await click("#language");
+  }
+  await type("label-0", "Papier de lune");
+  await refuse();
+  assert.equal(await value("label-0"), "Papier de lune");
+  await type("label-0", "Tour de table");
+  await refuse();
+  await click("#language");
+  assert.equal(await value("label-0"), "Tour de table");
+  await click("#reset");
+  await click("#confirm");
+  assert.equal(await value("label-0"), "Introductions");
+  await click("#language");
+  assert.equal(await value("label-0"), "Tour de table");
+  await type("start", "09:16");
+  await refuse();
+  assert.equal(await value("start"), "09:16");
+  assert.match(await content("issue"), /1 min avant 09:30/);
+  assert.ok(await evaluate("document.getElementById('saveProgram').disabled && document.getElementById('actions').hidden"));
+  await type("start", "09:12");
+  await rpc("Page.reload");
+  await until(() => evaluate(`performance.timeOrigin !== ${origin} && document.readyState === "complete"`)
+    .catch(() => false), "Rechargement après retour aux valeurs d’origine");
+  assert.equal(refusedReloads, 7);
+  console.log("OK · sept départs refusés, noms conservés dans les deux langues, départ libre après rétablissement et correction du conflit");
+}
+
 async function closeBrowser() {
   if (proc?.pid && proc.exitCode === null) {
     if (rpc) await rpc("Browser.close", {}, null).catch(() => {});
@@ -424,6 +481,7 @@ async function run() {
     };
     if (!englishOnly) {
       await verify();
+      await checkLeaving();
       await require("./reprise.cjs")(controls);
       await require("./confirmation.cjs")(controls);
       await closeBrowser();
