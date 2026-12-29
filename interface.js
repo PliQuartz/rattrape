@@ -61,6 +61,32 @@
     return { items, start: $("start").value, end: $("end").value, tomorrow: $("tomorrow").checked };
   }
 
+  // Les commandes internes gardent leur historique. Pour quitter la page,
+  // comparer le travail actuel à l’exemple, au formulaire ou au fichier ouvert.
+  function hasChanges({ start, end, tomorrow, items }) {
+    const base = current.data;
+    // Une heure incomplète reste distincte d’un début fixe vide.
+    const time = value => Rattrape.parseTime(value) ?? String(value ?? "").trim();
+    const minutes = value => /^\d{1,4}$/.test(value.trim()) ? Number(value) : value.trim();
+    return time(start) !== time(base.start) || time(end) !== time(base.end) ||
+      tomorrow !== base.tomorrow || items.length !== base.items.length ||
+      items.some((item, i) => {
+        const row = base.items[i];
+        // Retaper le nom de l’exemple le rend personnel dans les deux langues.
+        // Vérifier aussi le nom qui apparaîtrait lors de la prochaine bascule.
+        const names = presets.get(rows.children[i]);
+        const name = item.label.trim();
+        return (names?.fr ?? name) !== row.label || (names?.en ?? name) !== (row.labelEn ?? row.label) ||
+          minutes(item.duration) !== row.duration ||
+          minutes(item.min) !== (row.min ?? "") || time(item.fixed) !== time(row.fixed);
+      });
+  }
+
+  function warnBeforeLeaving(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+
   // On garde la provenance des libellés lors d’un déplacement ou d’une annulation,
   // sans jamais écrire cette information dans le programme exporté.
   function editableItems() {
@@ -403,6 +429,8 @@
       notice("feedback");
     }
     const input = read();
+    if (dirty && hasChanges(input)) window.addEventListener("beforeunload", warnBeforeLeaving);
+    else window.removeEventListener("beforeunload", warnBeforeLeaving);
     answer = plan(input, language);
     if (translating) {
       for (const [id, render] of notices) $(id).textContent = render();

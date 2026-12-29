@@ -3,7 +3,7 @@
 **Votre atelier prend du retard. La visio reste à 09:30.**<br>
 Your workshop is running late. The call still starts at 09:30.
 
-[**Essayer en français**](https://pliquartz.github.io/rattrape/) · [**Try in English**](https://pliquartz.github.io/rattrape/#en) · [**ZIP hors ligne · Offline ZIP**](https://github.com/PliQuartz/rattrape/releases/download/v1.2.0/rattrape-1.2.0.zip)
+[**Essayer en français**](https://pliquartz.github.io/rattrape/) · [**Try in English**](https://pliquartz.github.io/rattrape/#en) · [**ZIP hors ligne · Offline ZIP**](https://github.com/PliQuartz/rattrape/releases/download/v1.2.1/rattrape-1.2.1.zip)
 
 [Guide en français](#français) · [English guide](#english)
 
@@ -81,9 +81,11 @@ To promise eight minutes to each group, set **Planned** to 8 on both reports and
 4. Choose **Save** and check your downloads for `rattrape-2342.json`. Close and reopen the page. Choose **English**, then **Open** and select the downloaded file. The first two planned durations are still 12 minutes each.
 5. Change a duration and try opening your saved file again. **Activities end** shows when the last activity finishes. **Deadline** is the latest allowed finish. To check a similar copy, expand **Activity details** for the original durations, minimums and fixed starts. From **Cancel**, use Shift+Tab and Enter to expand it, then Tab to scroll the list. Press Escape to keep your edit.
 
+**Before you leave.** After you interact with the page, your browser may ask whether to leave, reload or close a tab with changes. Stay on the page to keep editing, even when a conflict prevents saving. A download request does not tell Rattrape whether you kept the file, so you may still see the warning. Some browsers skip it, especially on mobile. Going back may reopen the example.
+
 **Keep an editable copy.** There is no autosave. **Save** requests a JSON download. The TXT is for sharing and cannot be reopened as a plan. Check each download before closing the page. If your browser offers to overwrite an earlier copy, change the name to keep both. Copy numbers for JSON and TXT files can differ.
 
-Switch languages with **English** or **Français**. Only untouched example names change. Names you type or import stay in their original language. The same JSON file works in either interface. The text export uses the current language for headings, time cuts and free time.
+Switch languages with **English** or **Français**. Only untouched example names change. Names you type or import stay as written. Even retyping a name exactly as shown makes it yours and can trigger the warning. **Reset** restores automatic translation for the example and discards your changes. The same JSON file works in either interface. The text export uses the current language for headings, time cuts and free time.
 
 **Limits.** Use 1 to 40 activities over at most 24 hours with one local clock. There is no automatic adjustment for daylight saving changes. A plan file must be a valid UTF-8 Rattrape JSON file of at most 64 KiB. A rejected file leaves the current plan untouched. The files contain names and times in plain text. Check them before sharing.
 
@@ -102,7 +104,7 @@ Un atelier a pris du retard. Indiquez ce qu’il reste à faire, la durée minim
 
 ### Changer de langue
 
-**English** passe en anglais. **Français** revient au français. Seuls les noms intacts des exemples sont traduits. Les noms saisis ou importés restent tels quels. Le même JSON s’ouvre dans les deux langues. Le TXT et la copie de l’horaire utilisent la langue active.
+**English** passe en anglais. **Français** revient au français. Seuls les noms intacts des exemples sont traduits. Les noms saisis ou importés restent tels quels. Même retapé à l’identique, un nom de l’exemple devient personnel et peut déclencher l’alerte. **Rétablir** rend la traduction automatique de l’exemple et efface vos modifications. Le même JSON s’ouvre dans les deux langues. Le TXT et la copie de l’horaire utilisent la langue active.
 
 Le [lien en anglais](https://pliquartz.github.io/rattrape/#en) sélectionne la langue. Il ne contient aucune donnée de l’atelier. Pour conserver un programme modifiable, choisissez **Enregistrer**.
 
@@ -150,7 +152,8 @@ Au clavier, **Annuler** est sélectionné au départ. Faites **Maj + Tab** puis 
 **Deux ateliers à la même heure.** Les numéros de copie ajoutés par votre navigateur peuvent différer entre le JSON et le TXT. Donnez aux deux fichiers le même nom de séance, par exemple `gravure-mardi.json` et `gravure-mardi.txt`. Gardez leurs extensions et vérifiez les séquences avant de remplacer votre travail.
 
 - **À l’écran.** Après une modification, ouvrir un autre programme, choisir un exemple ou repartir de zéro demande confirmation. **Annuler** ou Échap garde la saisie. **Remplacer** la supprime. **Rétablir** revient aux données du dernier fichier ouvert, à l’exemple choisi ou au formulaire initial. Télécharger une copie ne change pas ce point de départ.
-- **Sur l’appareil.** Chaque enregistrement demande un téléchargement. L’application ne sait pas si vous l’avez accepté et ne réécrit pas directement le fichier ouvert. Si vous fermez ou rechargez la page, les modifications sans copie sont perdues.
+- **Avant de quitter la page.** Après une interaction, le navigateur peut demander confirmation si vous quittez ou rechargez un programme modifié, ou si vous fermez son onglet. Restez sur la page pour poursuivre la saisie, même si un conflit empêche l’enregistrement. L’alerte peut manquer, surtout sur téléphone. Le bouton Précédent peut rouvrir l’exemple.
+- **Sur l’appareil.** Chaque enregistrement demande un téléchargement. L’application ne sait pas si vous l’avez accepté et ne réécrit pas directement le fichier ouvert. L’alerte peut donc rester après un téléchargement. Vérifiez votre copie JSON avant de partir.
 - **Fichier refusé.** Le programme affiché reste intact. Sélectionnez un fichier Rattrape `.json` lisible en UTF-8 de 64 Kio au plus. Une autre version du format, une ligne invalide, un conflit d’horaire ou un TXT, même renommé, ne permettent pas la reprise. Seuls les programmes complets et réalisables peuvent être enregistrés.
 - **Confidentialité.** Le JSON contient en clair les noms des séquences, leur ordre, les heures, le passage éventuel à minuit, les durées et les minimums. Il ne contient ni chemin de fichier ni horaire calculé. L’outil recalcule l’horaire sur l’appareil. Aucun compte ni envoi au serveur. Gardez le fichier dans un emplacement approprié et supprimez vos copies si elles ne servent plus.
 
@@ -196,4 +199,4 @@ Pour proposer une correction, ajoutez un test qui reproduit le problème. Lancez
 
 ---
 
-**PliQuartz** · Rattrape 1.2.0 · [MIT](LICENSE)
+**PliQuartz** · Rattrape 1.2.1 · [MIT](LICENSE)
